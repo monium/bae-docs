@@ -251,3 +251,14 @@ $RECYCLE.BIN/
 
 # CUSTOM
 bbdd
+
+# Moodle build artifacts
+!moodle/tools/dist/
+moodle/tools/dist/*
+!moodle/tools/dist/sql-quest.zip
+
+# Generated per-student boss schemas
+moodle/tools/boss/
+
+# Moodle course backups
+moodle/backups/

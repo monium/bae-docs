@@ -1,29 +1,57 @@
 [project]
-site_url = "https://www.example.com/"
-site_name = "Documentation"
-# site_description = "Your project description"
-# site_author = "Your name"
+site_url = "https://monium.github.io/bae-docs/"
+site_name = "Bases de Datos · 1DAW"
+site_description = "Apuntes y prácticas guiadas del módulo Bases de Datos (0484)"
+site_author = "Eleazar Morales Díaz"
 
-# copyright = "Copyright &copy; 2026 Your name"
+copyright = "Material didáctico de Bases de Datos · 1DAW"
 
-# repo_url = "https://github.com/user/repo"
-# repo_name = "user/repo"
+repo_url = "https://github.com/monium/bae-docs"
+repo_name = "monium/bae-docs"
 # edit_uri = "edit/main/docs/"
 
 nav = [
-  { "Get started" = "index.md" },
-  { "Markdown in 5min" = "markdown.md" },
-  { "Básicos de sqlite3" = "sqlite3/index.md" }
+  { "Inicio" = "index.md" },
+  { "UT1 · Fundamentos" = "01-fundamentos.md" },
+  { "UT2 · Diseño E/R" = "02-diseno-er.md" },
+  { "UT3 · Modelo relacional" = "03-modelo-relacional.md" },
+  { "UT4 · Transformación" = "04-transformacion.md" },
+  { "UT5 · DDL" = "05-ddl.md" },
+  { "UT6 · Consultas I" = "06-consultas-i.md" },
+  { "UT7 · Consultas II" = "07-consultas-ii.md" },
+  { "UT8 · Consultas III" = "08-consultas-iii.md" },
+  { "UT9 · DML y transacciones" = "09-dml-transacciones.md" },
+  { "UT10 · DCL" = "10-dcl.md" },
+  { "UT11 · Programación I" = "11-programacion-i.md" },
+  { "UT12 · Programación II" = "12-programacion-ii.md" },
+  { "UT13 · NoSQL" = "13-nosql.md" },
+  { "UT14 · MongoDB" = "14-mongodb.md" },
+  { "Proyecto InverBank" = "proyecto.md" },
+  { "Sala de juegos" = "juegos/index.md" },
+  { "Anexos" = [
+    { "Entorno de trabajo" = "anexos/entorno.md" },
+    { "Caso InverBank" = "anexos/caso-inverbank.md" },
+    { "SQLite" = "sqlite3/index.md" },
+    { "INNER JOIN" = "sqlite3/joins.md" },
+    { "Prácticas guiadas SQLite" = "sqlite3/practicas-guiadas.md" },
+    { "Errores comunes" = "sqlite3/errores-comunes.md" },
+    { "Chuleta SQL" = "anexos/chuleta-sql.md" },
+    { "Chuleta PostgreSQL" = "anexos/chuleta-postgresql.md" },
+    { "Chuleta MongoDB" = "anexos/chuleta-mongodb.md" },
+    { "Evaluación" = "anexos/evaluacion.md" },
+    { "Glosario" = "anexos/glosario.md" },
+    { "Referencias" = "anexos/referencias.md" }
+  ] }
 ]
 
-# extra_css = ["stylesheets/extra.css"]
-# extra_javascript = ["javascripts/extra.js"]
+extra_css = ["assets/css/practica.css"]
+extra_javascript = ["assets/js/practica.js"]
 
 [project.theme]
 # variant = "classic"
 # custom_dir = "overrides"
 # favicon = "images/favicon.png"
-language = "en"
+language = "es"
 features = [
   "announce.dismiss",
   # "content.action.edit",

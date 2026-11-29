@@ -1,0 +1,5 @@
+id_operacion;id_cliente;producto;fecha;importe
+1;1;Indexa RV Global;15/01/2024;12000,50
+2;2;Bitcoin;2024-02-01;6300
+3;99;Oro físico;2024-03-10;3700
+4;3;ETF MSCI World;2024-13-01;5000
