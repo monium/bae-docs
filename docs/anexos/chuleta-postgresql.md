@@ -35,6 +35,21 @@ CREATE TABLE t (
 );
 ```
 
+## Alterar tablas y restricciones
+
+```sql
+ALTER TABLE favorite_songs ADD COLUMN date TEXT;
+ALTER TABLE favorite_songs
+  ADD CONSTRAINT favorite_songs_pkc PRIMARY KEY (client_id_fk, song_id_fk);
+ALTER TABLE favorite_songs
+  ADD CONSTRAINT client_id_fkc FOREIGN KEY (client_id_fk) REFERENCES clients(id);
+ALTER TABLE favorite_songs DROP CONSTRAINT favorite_songs_pkc;
+ALTER TABLE clientes ALTER COLUMN nombre TYPE VARCHAR(64);
+```
+
+!!! warning "No existe en SQLite"
+    `ADD CONSTRAINT` y `DROP CONSTRAINT` no existen en SQLite: declara las restricciones en el `CREATE TABLE` o reconstruye la tabla. La comparación completa está en [UT5 · Modificar tablas](../05-ddl.md#restricciones-con-alter-table-sqlite-vs-postgresql).
+
 ## DCL
 
 ```sql

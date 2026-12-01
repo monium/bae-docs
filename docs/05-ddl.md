@@ -131,13 +131,119 @@ CREATE TABLE cuentas (
 
 ## 5. Modificar tablas
 
+### Añadir, renombrar y borrar columnas
+
 ```sql
 ALTER TABLE clientes ADD COLUMN telefono TEXT;
 ALTER TABLE clientes RENAME COLUMN telefono TO movil;
 ALTER TABLE productos ADD COLUMN folleto TEXT;
 ```
 
-SQLite no permite cambiar el tipo de una columna con `ALTER TABLE`; hay que reconstruir la tabla. PostgreSQL permite `ALTER COLUMN ... TYPE`.
+### Restricciones con `ALTER TABLE`: SQLite vs PostgreSQL
+
+Aquí los dos SGBD **no** se comportan igual: PostgreSQL puede añadir y quitar restricciones (PK compuesta, FK, UNIQUE, CHECK) sobre una tabla ya creada; SQLite no, sus restricciones se declaran al crear la tabla y, para cambiarlas después, hay que reconstruirla.
+
+| Operación | PostgreSQL | SQLite |
+|---|---|---|
+| `ADD COLUMN` | Sí | Sí |
+| `RENAME COLUMN` / `RENAME TO` | Sí | Sí |
+| `DROP COLUMN` | Sí | Sí (3.35+) |
+| `ALTER COLUMN ... TYPE` | Sí | No: reconstruir la tabla |
+| `ADD CONSTRAINT` (PK, FK, UNIQUE, CHECK) | Sí | No |
+| `DROP CONSTRAINT` | Sí | No |
+
+=== "PostgreSQL"
+
+    Partimos de la base de datos de una app de música (`songs(id)` se da por creada):
+
+    ```sql
+    CREATE TABLE clients (
+        id INTEGER PRIMARY KEY,
+        "name" TEXT,
+        email TEXT,
+        hashed_password TEXT
+    );
+
+    CREATE TABLE favorite_songs (
+        client_id_fk INTEGER,
+        song_id_fk INTEGER,
+        "date" TEXT
+    );
+    ```
+
+    PostgreSQL permite completar las restricciones a posteriori:
+
+    ```sql
+    -- Clave primaria compuesta
+    ALTER TABLE favorite_songs
+        ADD CONSTRAINT favorite_songs_pkc
+        PRIMARY KEY (client_id_fk, song_id_fk);
+
+    -- Claves ajenas (la columna va entre paréntesis)
+    ALTER TABLE favorite_songs
+        ADD CONSTRAINT client_id_fkc
+        FOREIGN KEY (client_id_fk) REFERENCES clients(id);
+
+    ALTER TABLE favorite_songs
+        ADD CONSTRAINT song_id_fk_fkc
+        FOREIGN KEY (song_id_fk) REFERENCES songs(id);
+
+    -- La tabla songs_plays, con la misma estructura, recibe el mismo tratamiento
+    ALTER TABLE songs_plays
+        ADD CONSTRAINT songs_plays_pkc
+        PRIMARY KEY (client_id_fk, song_id_fk);
+    ```
+
+    ...y también quitarlas cuando ya no hagan falta:
+
+    ```sql
+    ALTER TABLE favorite_songs DROP CONSTRAINT favorite_songs_pkc;
+    ALTER TABLE favorite_songs DROP CONSTRAINT client_id_fkc;
+    ```
+
+=== "SQLite"
+
+    Las mismas órdenes `ADD CONSTRAINT` / `DROP CONSTRAINT` **fallan** en SQLite
+    (`near "CONSTRAINT": syntax error`). Las restricciones van dentro del `CREATE TABLE`:
+
+    ```sql
+    CREATE TABLE favorite_songs (
+        client_id_fk INTEGER NOT NULL REFERENCES clients(id),
+        song_id_fk  INTEGER NOT NULL REFERENCES songs(id),
+        "date" TEXT,
+        PRIMARY KEY (client_id_fk, song_id_fk)
+    );
+    ```
+
+    Si la tabla ya existe sin ellas (`songs_plays`, por ejemplo), hay que reconstruirla:
+
+    ```sql
+    PRAGMA foreign_keys = OFF;
+    BEGIN;
+
+    CREATE TABLE songs_plays_nueva (
+        client_id_fk INTEGER NOT NULL REFERENCES clients(id),
+        song_id_fk  INTEGER NOT NULL REFERENCES songs(id),
+        "date" TEXT,
+        PRIMARY KEY (client_id_fk, song_id_fk)
+    );
+
+    INSERT INTO songs_plays_nueva (client_id_fk, song_id_fk, "date")
+    SELECT client_id_fk, song_id_fk, "date" FROM songs_plays;
+
+    DROP TABLE songs_plays;
+    ALTER TABLE songs_plays_nueva RENAME TO songs_plays;
+
+    COMMIT;
+    PRAGMA foreign_keys = ON;
+    ```
+
+    Haz antes una copia (`.backup antes.db`) y revisa índices, triggers y vistas que apunten a la tabla.
+
+!!! tip "Recomendación"
+    Declara PK y FK en el `CREATE TABLE` desde el principio: es la única forma portátil (igual en SQLite y PostgreSQL) y evita reconstrucciones. Reserva `ADD CONSTRAINT` y `DROP CONSTRAINT` para correcciones posteriores en PostgreSQL.
+
+SQLite tampoco permite cambiar el tipo de una columna con `ALTER TABLE`; hay que reconstruir la tabla. PostgreSQL permite `ALTER COLUMN ... TYPE`.
 
 ## 6. Índices
 
@@ -250,4 +356,4 @@ Añade una restricción `CHECK` para que `riesgo` esté entre 1 y 7 y otra para 
 - PK, FK, UNIQUE, NOT NULL, CHECK y DEFAULT expresan reglas.
 - Los índices aceleran consultas con coste en escritura.
 - Las vistas simplifican y protegen el acceso.
-- SQLite y PostgreSQL comparten gran parte del DDL, pero difieren en tipos e identidad.
+- SQLite y PostgreSQL comparten gran parte del DDL, pero difieren en tipos, identidad y en añadir o quitar restricciones con `ALTER TABLE`.

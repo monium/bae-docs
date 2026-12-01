@@ -446,54 +446,8 @@ FROM usuarios;
 
 Desde la consola de SQLite puedes crear una copia antes de un cambio delicado:
 
-<<<<<<< HEAD
-Añadir una columna:
-
-```sql
-ALTER TABLE usuarios
-ADD COLUMN activo INTEGER DEFAULT 1;
-```
-
-Eliminar una tabla completa:
-
-```sql
-DROP TABLE usuarios;
-```
-
-`DROP TABLE` elimina tanto la estructura como los datos de la tabla.
-
-## 8. Consultas de resumen o agregados
-
-Contar usuarios:
-
-```sql
-SELECT COUNT(*) FROM usuarios;
-```
-
-<!--SELECT COUNT(*) AS total usuarios FROM usuarios;     AS AÑADE ALIAS PARA LA FUNCION QUE HACEMOS-->
-
-Calcular la edad media:
-
-```sql
-SELECT AVG(edad) FROM usuarios;
-```
-
-Obtener la edad máxima:
-
-```sql
-SELECT MAX(edad) FROM usuarios;
-```
-
-Agrupar usuarios por edad:
-
-```sql
-SELECT edad, COUNT(*) AS cantidad
-FROM usuarios
-GROUP BY edad;
-=======
 ```text
 .backup empresa_antes.db
->>>>>>> d0cfddf0ee57c3d6a01231fdee02befc0f164207
 ```
 
 <!-- where filtra por filas de la tabla principal y having filtra después de agrupar los datos en tabla temporal-->
@@ -543,15 +497,9 @@ Esto crea `usuarios.csv` en el directorio actual. Las comillas dobles permiten p
 
 Si tienes un archivo `datos.sql` con instrucciones SQL, puedes ejecutarlo sobre la base de datos así:
 
-<<<<<<< HEAD
-````bash
-sql empresa.db < datos.sql
-```sql
-=======
 ```bash
 sqlite3 empresa.db < datos.sql
 ```
->>>>>>> d0cfddf0ee57c3d6a01231fdee02befc0f164207
 
 Si quieres que el proceso se detenga en el primer error, añade `-bail`:
 
@@ -600,6 +548,7 @@ SQLite permite añadir, renombrar y eliminar columnas, además de renombrar tabl
 | Renombrar una tabla | `ALTER TABLE ... RENAME TO ...` | Todas las versiones |
 | Eliminar una columna | `ALTER TABLE ... DROP COLUMN ...` | SQLite 3.35 o superior |
 | Cambiar el tipo | Reconstruir la tabla | — |
+| Añadir o quitar una restricción (PK, FK, UNIQUE, CHECK) | Reconstruir la tabla | — |
 
 Comprueba tu versión con `sqlite3 --version` antes de usar las operaciones más recientes.
 
@@ -648,7 +597,10 @@ Esta operación requiere SQLite 3.35 o superior. No se puede eliminar una column
 
 ### Cambiar el tipo de una columna
 
-SQLite no tiene una orden `ALTER TABLE ... ALTER COLUMN`. Para cambiar el tipo de una columna o una restricción, hay que crear una tabla nueva, copiar los datos, eliminar la original y renombrar la nueva.
+SQLite no tiene una orden `ALTER TABLE ... ALTER COLUMN`. Para cambiar el tipo de una columna o una restricción, hay que crear una tabla nueva, copiar los datos, eliminar la original y renombrar la nueva. Tampoco existen `ALTER TABLE ... ADD CONSTRAINT` ni `DROP CONSTRAINT` para añadir o quitar claves primarias compuestas, claves ajenas, `UNIQUE` o `CHECK` sobre una tabla ya creada.
+
+!!! note "SQLite vs PostgreSQL"
+    PostgreSQL sí permite `ALTER TABLE ... ADD CONSTRAINT` y `DROP CONSTRAINT` sobre una tabla existente. En SQLite, las restricciones se declaran en el `CREATE TABLE` o se reconstruye la tabla, como en el ejemplo de abajo. La comparación completa, con el mismo ejemplo en ambos motores, está en [UT5 · Modificar tablas](../05-ddl.md#restricciones-con-alter-table-sqlite-vs-postgresql).
 
 ??? example "Ejemplo: cambiar `edad` de INTEGER a TEXT"
 
@@ -694,7 +646,7 @@ Crea una base de datos nueva:
 
 ```bash
 sqlite3 practica.db
-````
+```
 
 Dentro de SQLite, ejecuta:
 
